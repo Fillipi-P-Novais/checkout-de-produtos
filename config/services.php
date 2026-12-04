@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'gateway' => [
+        'url' => env('GATEWAY_BASE_URL', 'https://www.juntosefaz.com.br/gateway/api/v1'),
+        'token' => env('GATEWAY_TOKEN'),
+        'timeout' => env('GATEWAY_TIMEOUT', 10),
+    ],
+
 ];
