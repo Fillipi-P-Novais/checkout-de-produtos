@@ -19,7 +19,7 @@ class ListarPagamentosRequest extends FormRequest
             'status' => ['sometimes', 'string', Rule::in(array_column(StatusPagamento::cases(), 'value'))],
             'metodo' => ['sometimes', 'string', Rule::in(['pix'])],
             'de' => ['sometimes', 'date'],
-            'ate' => ['sometimes', 'date', 'after_or_equal:de'],
+            'ate' => ['sometimes', 'date', Rule::when($this->filled('de'), 'after_or_equal:de')],
         ];
     }
 

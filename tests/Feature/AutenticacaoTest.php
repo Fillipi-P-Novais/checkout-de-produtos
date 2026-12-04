@@ -59,6 +59,21 @@ class AutenticacaoTest extends TestCase
         ])->assertUnauthorized()->assertJsonPath('mensagem', 'Credenciais inválidas.');
     }
 
+    public function test_muitas_tentativas_de_entrada_respondem_429(): void
+    {
+        for ($tentativa = 0; $tentativa < 10; $tentativa++) {
+            $this->postJson('/api/entrar', [
+                'email' => 'ana@example.com',
+                'senha' => 'senha-segura',
+            ])->assertUnauthorized();
+        }
+
+        $this->postJson('/api/entrar', [
+            'email' => 'ana@example.com',
+            'senha' => 'senha-segura',
+        ])->assertStatus(429)->assertJsonPath('mensagem', 'Muitas tentativas. Aguarde um minuto e tente de novo.');
+    }
+
     public function test_entrar_e_sair_revoga_o_token(): void
     {
         User::factory()->create([

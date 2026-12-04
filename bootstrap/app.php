@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -64,6 +65,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json([
                     'mensagem' => 'Esta mudança de status não é permitida.',
                 ], 409);
+            }
+        });
+
+        $exceptions->render(function (TooManyRequestsHttpException $e, Request $request) use ($json) {
+            if ($json($request)) {
+                return response()->json([
+                    'mensagem' => 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+                ], 429);
             }
         });
 

@@ -32,7 +32,7 @@ Crie uma conta em [gateway/conta](https://www.juntosefaz.com.br/gateway/conta) e
 
 Swagger UI: [http://localhost:8000/api/documentation](http://localhost:8000/api/documentation)
 
-No Swagger, chame `POST /api/cadastro` ou `POST /api/entrar`, copie o `token` e use **Authorize** com o valor `Bearer seu-token`. Catálogo de produtos é público. Pagamento exige o token.
+No Swagger, chame `POST /api/cadastro` ou `POST /api/entrar`, copie só o `token` e cole em **Authorize**. O Swagger acrescenta o prefixo Bearer. Catálogo de produtos é público. Pagamento exige o token.
 
 Testes:
 

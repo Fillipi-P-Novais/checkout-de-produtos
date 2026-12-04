@@ -232,6 +232,9 @@ class PagamentoTest extends TestCase
 
         $this->withToken($token)->getJson('/api/pagamentos?status=inexistente')
             ->assertStatus(422);
+
+        $this->withToken($token)->getJson('/api/pagamentos?ate=2026-12-04')
+            ->assertOk();
     }
 
     public function test_listar_pagamentos_exige_autenticacao(): void
