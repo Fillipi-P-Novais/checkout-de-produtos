@@ -1,0 +1,1047 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Checkout de produtos",
+        "description": "API de checkout de produtos digitais. O pagamento é Pix, em ambiente de testes do gateway Juntos Se Faz. O valor é sempre calculado no servidor.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Ambiente local"
+        }
+    ],
+    "paths": {
+        "/api/cadastro": {
+            "post": {
+                "tags": [
+                    "Autenticação"
+                ],
+                "summary": "Cria uma conta e devolve um token",
+                "operationId": "cadastrar",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Cadastro"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Conta criada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Token"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Dados inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrosValidacao"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Muitas tentativas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/entrar": {
+            "post": {
+                "tags": [
+                    "Autenticação"
+                ],
+                "summary": "Entra com e-mail e senha e devolve um token",
+                "operationId": "entrar",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Entrar"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Autenticado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Token"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Credenciais inválidas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Dados inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrosValidacao"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Muitas tentativas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/sair": {
+            "post": {
+                "tags": [
+                    "Autenticação"
+                ],
+                "summary": "Revoga o token atual",
+                "operationId": "sair",
+                "responses": {
+                    "200": {
+                        "description": "Token revogado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/pagamentos": {
+            "get": {
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Lista os pagamentos do usuário autenticado",
+                "operationId": "listarPagamentos",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "pendente, aprovado, recusado, falhou, cancelado ou estornado",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "pendente"
+                        }
+                    },
+                    {
+                        "name": "metodo",
+                        "in": "query",
+                        "description": "Somente pix",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "pix"
+                        }
+                    },
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "description": "Data inicial (AAAA-MM-DD)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-01"
+                        }
+                    },
+                    {
+                        "name": "ate",
+                        "in": "query",
+                        "description": "Data final (AAAA-MM-DD)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-04"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Página de pagamentos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListaPagamentos"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Filtro inválido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrosValidacao"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Cria um pagamento Pix a partir de um produto",
+                "description": "O valor é calculado no servidor: preço do produto vezes a quantidade. O corpo não aceita valor.",
+                "operationId": "criarPagamento",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CriarPagamento"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pagamento criado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pagamento"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Produto não encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Dados inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrosValidacao"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Gateway indisponível",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/pagamentos/{pagamento}": {
+            "get": {
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Consulta um pagamento do usuário autenticado",
+                "operationId": "mostrarPagamento",
+                "parameters": [
+                    {
+                        "name": "pagamento",
+                        "in": "path",
+                        "description": "ID do pagamento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pagamento encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pagamento"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pagamento não encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/pagamentos/{pagamento}/confirmar": {
+            "post": {
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Confirma um pagamento pendente",
+                "operationId": "confirmarPagamento",
+                "parameters": [
+                    {
+                        "name": "pagamento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pagamento aprovado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pagamento"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pagamento não encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Transição não permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Gateway indisponível",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/pagamentos/{pagamento}/cancelar": {
+            "post": {
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Cancela um pagamento pendente",
+                "operationId": "cancelarPagamento",
+                "parameters": [
+                    {
+                        "name": "pagamento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pagamento cancelado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pagamento"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pagamento não encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Transição não permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Gateway indisponível",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/pagamentos/{pagamento}/estornar": {
+            "post": {
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Estorna um pagamento aprovado",
+                "operationId": "estornarPagamento",
+                "parameters": [
+                    {
+                        "name": "pagamento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pagamento estornado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pagamento"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Autenticação necessária",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pagamento não encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Transição não permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Gateway indisponível",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/produtos": {
+            "get": {
+                "tags": [
+                    "Produtos"
+                ],
+                "summary": "Lista os produtos ativos",
+                "operationId": "listarProdutos",
+                "responses": {
+                    "200": {
+                        "description": "Produtos disponíveis",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListaProdutos"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/produtos/{produto}": {
+            "get": {
+                "tags": [
+                    "Produtos"
+                ],
+                "summary": "Mostra um produto ativo",
+                "operationId": "mostrarProduto",
+                "parameters": [
+                    {
+                        "name": "produto",
+                        "in": "path",
+                        "description": "ID do produto",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produto encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Produto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Produto não encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mensagem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Mensagem": {
+                "type": "object",
+                "properties": {
+                    "mensagem": {
+                        "type": "string",
+                        "example": "Autenticação necessária."
+                    }
+                },
+                "required": [
+                    "mensagem"
+                ]
+            },
+            "ErrosValidacao": {
+                "type": "object",
+                "properties": {
+                    "mensagem": {
+                        "type": "string",
+                        "example": "Os dados enviados são inválidos."
+                    },
+                    "erros": {
+                        "type": "object",
+                        "example": {
+                            "quantidade": [
+                                "A quantidade mínima é 1."
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "mensagem",
+                    "erros"
+                ]
+            },
+            "Cadastro": {
+                "type": "object",
+                "properties": {
+                    "nome": {
+                        "type": "string",
+                        "example": "Ana Souza"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "ana@example.com"
+                    },
+                    "senha": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "senha-segura"
+                    },
+                    "senha_confirmation": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "senha-segura"
+                    }
+                },
+                "required": [
+                    "nome",
+                    "email",
+                    "senha",
+                    "senha_confirmation"
+                ]
+            },
+            "Entrar": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "ana@example.com"
+                    },
+                    "senha": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "senha-segura"
+                    }
+                },
+                "required": [
+                    "email",
+                    "senha"
+                ]
+            },
+            "Usuario": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nome": {
+                        "type": "string",
+                        "example": "Ana Souza"
+                    },
+                    "email": {
+                        "type": "string",
+                        "example": "ana@example.com"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nome",
+                    "email"
+                ]
+            },
+            "Token": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "example": "1|token-de-exemplo"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "example": "Bearer"
+                    },
+                    "usuario": {
+                        "$ref": "#/components/schemas/Usuario"
+                    }
+                },
+                "required": [
+                    "token",
+                    "tipo",
+                    "usuario"
+                ]
+            },
+            "Produto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nome": {
+                        "type": "string",
+                        "example": "Guia de organização financeira"
+                    },
+                    "descricao": {
+                        "type": "string",
+                        "example": "Passo a passo para organizar as contas do mês."
+                    },
+                    "preco_centavos": {
+                        "type": "integer",
+                        "example": 3990
+                    },
+                    "moeda": {
+                        "type": "string",
+                        "example": "BRL"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nome",
+                    "descricao",
+                    "preco_centavos",
+                    "moeda"
+                ]
+            },
+            "ListaProdutos": {
+                "type": "object",
+                "properties": {
+                    "dados": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Produto"
+                        }
+                    }
+                },
+                "required": [
+                    "dados"
+                ]
+            },
+            "CriarPagamento": {
+                "type": "object",
+                "properties": {
+                    "produto_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "quantidade": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nome_comprador": {
+                        "type": "string",
+                        "example": "Ana Souza"
+                    },
+                    "email_comprador": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "ana@example.com"
+                    }
+                },
+                "required": [
+                    "produto_id",
+                    "quantidade",
+                    "nome_comprador",
+                    "email_comprador"
+                ]
+            },
+            "ProdutoDoPedido": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nome": {
+                        "type": "string",
+                        "example": "Guia de organização financeira"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nome"
+                ]
+            },
+            "Pedido": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "aguardando_pagamento"
+                    },
+                    "quantidade": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "valor_centavos": {
+                        "type": "integer",
+                        "example": 3990
+                    },
+                    "nome_comprador": {
+                        "type": "string",
+                        "example": "Ana Souza"
+                    },
+                    "email_comprador": {
+                        "type": "string",
+                        "example": "ana@example.com"
+                    },
+                    "produto": {
+                        "$ref": "#/components/schemas/ProdutoDoPedido"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "quantidade",
+                    "valor_centavos",
+                    "nome_comprador",
+                    "email_comprador",
+                    "produto"
+                ]
+            },
+            "Pagamento": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 20
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "pendente"
+                    },
+                    "metodo": {
+                        "type": "string",
+                        "example": "pix"
+                    },
+                    "valor_centavos": {
+                        "type": "integer",
+                        "example": 3990
+                    },
+                    "moeda": {
+                        "type": "string",
+                        "example": "BRL"
+                    },
+                    "codigo_pix": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "SIMULATED_PIX_NOT_PAYABLE_payments_abc"
+                    },
+                    "referencia": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "6f1c2b3a-4d5e-6789-aaaa-bbbbccccdddd"
+                    },
+                    "criado_em": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-04T15:00:00+00:00"
+                    },
+                    "pedido": {
+                        "$ref": "#/components/schemas/Pedido"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "metodo",
+                    "valor_centavos",
+                    "moeda",
+                    "referencia",
+                    "criado_em",
+                    "pedido"
+                ]
+            },
+            "ListaPagamentos": {
+                "type": "object",
+                "properties": {
+                    "dados": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Pagamento"
+                        }
+                    },
+                    "pagina": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "por_pagina": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "dados",
+                    "pagina",
+                    "por_pagina",
+                    "total"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "bearer": {
+                "type": "http",
+                "description": "Token retornado por /api/cadastro ou /api/entrar.",
+                "scheme": "bearer",
+                "bearerFormat": "Token"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Autenticação",
+            "description": "Autenticação"
+        },
+        {
+            "name": "Pagamentos",
+            "description": "Pagamentos"
+        },
+        {
+            "name": "Produtos",
+            "description": "Produtos"
+        }
+    ]
+}
